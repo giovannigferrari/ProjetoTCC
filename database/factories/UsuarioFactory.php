@@ -1,43 +1,40 @@
 <?php
 
-namespace App\Models;
+namespace Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use App\Models\Usuario;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Hash;
 
-class User extends Authenticatable
+/**
+ * @extends Factory<Usuario>
+ */
+class UsuarioFactory extends Factory
 {
-    use HasFactory, Notifiable;
+    protected $model = Usuario::class;
 
-    // Define explicitamente a tabela correta no banco de dados
-    protected $table = 'usuarios';
+    protected static ?string $senhaPadrao = null;
 
-    // Define a chave primária personalizada
-    protected $primaryKey = 'id_usuario';
-
-    // Campos permitidos para salvamento em massa
-    protected $fillable = [
-        'nome_usuario',
-        'email_usuario',
-        'telefone_usuario',
-        'matricula_usuario',
-        'senha_usuario',
-        'tipo_usuario',
-        'status_usuario',
-        'id_adm_cadastro',
-        'data_cadastro',
-        'avatar', // Adicione aqui se já tiver criado a coluna na base de dados
-    ];
-
-    // Ocultar o campo de senha em arrays/JSON
-    protected $hidden = [
-        'senha_usuario',
-    ];
-
-    // Informa ao Laravel que a senha usa a coluna customizada 'senha_usuario'
-    public function getAuthPassword()
+    public function definition(): array
     {
-        return $this->senha_usuario;
+        return [
+            'nome_usuario' => fake()->name(),
+
+            'email_usuario' => fake()->unique()->safeEmail(),
+
+            'telefone_usuario' => fake()->optional()->numerify('(##) #####-####'),
+
+            'matricula_usuario' => fake()->unique()->numerify('########'),
+
+            'senha_usuario' => static::$senhaPadrao ??= Hash::make('123456'),
+
+            'tipo_usuario' => 'Aluno',
+
+            'status_usuario' => 'Ativo',
+
+            'id_adm_cadastro' => null,
+
+            'data_cadastro' => now(),
+        ];
     }
 }
