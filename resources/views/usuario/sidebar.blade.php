@@ -1,281 +1,324 @@
+
 <style>
-    .sidebar-link {
-        transition: all 0.2s ease-in-out;
-        color: rgba(255, 255, 255, 0.6) !important;
+    /* =========================================
+       SIDEBAR BIBLIO-TEK
+    ========================================= */
+
+    .bibliotek-sidebar {
+        width: 256px;
+        min-width: 256px;
+        min-height: 100vh;
+        background-color: #090D28;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        flex-shrink: 0;
+        color: #ffffff;
+        box-sizing: border-box;
+        user-select: none;
+        border-right: 1px solid rgba(148, 163, 184, 0.12);
     }
-    .sidebar-link:hover {
-        background-color: rgba(255, 255, 255, 0.08);
+
+
+    /* =========================================
+       LOGO
+    ========================================= */
+
+    .sidebar-brand {
+        margin-bottom: 32px;
+        padding: 8px 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-decoration: none;
+    }
+
+    .sidebar-logo {
+        display: block;
+        width: 100%;
+        max-width: 220px;
+        height: auto;
+        object-fit: contain;
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar-brand:hover .sidebar-logo {
+        transform: scale(1.03);
+    }
+
+    .sidebar-subtitle {
+        margin-top: 8px;
+        color: #f97316;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+
+    /* =========================================
+       LINKS DE NAVEGAÇÃO
+    ========================================= */
+
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .sidebar-link {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+
+        padding: 12px 16px;
+        border-radius: 12px;
+
+        color: #9ca3af !important;
+        background-color: transparent;
+
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+
+        overflow: hidden;
+        transition: all 0.2s ease-in-out;
+    }
+
+
+    /* Ícones */
+
+    .sidebar-link i {
+        font-size: 19px;
+        color: #9ca3af;
+        transition: all 0.2s ease-in-out;
+    }
+
+
+    /* Efeito de hover */
+
+    .sidebar-link:hover:not(.active) {
+        background-color: rgba(30, 41, 59, 0.75);
         color: #ffffff !important;
         transform: translateX(4px);
     }
-    .sidebar-link:hover i {
-        color: #E25C3C;
-        transition: color 0.2s ease-in-out;
+
+    .sidebar-link:hover:not(.active) i {
+        color: #f97316;
+        transform: scale(1.1);
     }
+
+
+    /* Barra lateral no hover */
+
+    .sidebar-link::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 50%;
+
+        width: 4px;
+        height: 0;
+
+        background-color: #f97316;
+        border-radius: 0 4px 4px 0;
+
+        transform: translateY(-50%);
+        transition: height 0.2s ease-in-out;
+    }
+
+    .sidebar-link:hover:not(.active)::before {
+        height: 24px;
+    }
+
+
+    /* =========================================
+       ITEM ATIVO
+    ========================================= */
+
+    .sidebar-link.active {
+        background-color: #ea580c;
+        color: #ffffff !important;
+
+        box-shadow: 0 8px 18px rgba(234, 88, 12, 0.25);
+    }
+
+    .sidebar-link.active i {
+        color: #ffffff;
+    }
+
+
+    /* =========================================
+       RODAPÉ / SAIR
+    ========================================= */
+
+    .sidebar-footer {
+        padding-top: 16px;
+        border-top: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .sidebar-logout {
+        width: 100%;
+        border: none;
+        background: transparent;
+
+        display: flex;
+        align-items: center;
+        gap: 14px;
+
+        padding: 12px 16px;
+        border-radius: 12px;
+
+        color: #9ca3af;
+        font-size: 14px;
+        font-weight: 500;
+
+        text-align: left;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .sidebar-logout i {
+        font-size: 19px;
+        transition: all 0.2s ease-in-out;
+    }
+
     .sidebar-logout:hover {
-        background-color: rgba(220, 53, 69, 0.15) !important;
-        color: #ff6b6b !important;
+        background-color: rgba(239, 68, 68, 0.10);
+        color: #f87171;
     }
+
     .sidebar-logout:hover i {
-        color: #ff6b6b !important;
+        color: #f87171;
+        transform: translateX(-3px);
     }
+
+
+    /* =========================================
+       RESPONSIVIDADE
+    ========================================= */
+
+    @media (max-width: 768px) {
+        .bibliotek-sidebar {
+            width: 220px;
+            min-width: 220px;
+        }
+
+        .sidebar-logo {
+            max-width: 190px;
+        }
+    }
+
 </style>
 
-<aside
-    class="d-flex flex-column text-white min-vh-100 select-none"
-    style="width: 250px; background-color: #02003a;"
->
 
-    {{-- =========================================================
-         LOGO
-    ========================================================== --}}
-    <div
-        class="d-flex align-items-center gap-3 px-3 py-4"
-        style="border-bottom: 1px solid rgba(255,255,255,.08);"
-    >
-        <div
-            class="d-flex align-items-center justify-content-center rounded-3 text-white"
-            style="
-                width: 36px;
-                height: 36px;
-                background-color: #E25C3C;
-            "
-        >
-            <i class="bi bi-book-half fs-6"></i>
-        </div>
+{{-- =========================================
+     SIDEBAR DO USUÁRIO
+========================================= --}}
 
-        <h5
-            class="fw-bold mb-0 text-white"
-            style="
-                font-size: 1.1rem;
-                letter-spacing: .5px;
-            "
-        >
-            BIBLIO-TEK
-        </h5>
-    </div>
+<aside class="bibliotek-sidebar">
 
+    <div>
 
-    {{-- =========================================================
-         MENU
-    ========================================================== --}}
-    <div class="d-flex flex-column flex-grow-1 p-3">
+        {{-- LOGO BIBLIO-TEK --}}
+        <a href="{{ route('usuario.home') }}"
+           class="sidebar-brand">
 
-        {{-- Início --}}
-        <a
-            href="{{ route('usuario.home') }}"
-            class="
-                sidebar-link
-                d-flex align-items-center gap-3
-                text-decoration-none
-                rounded-3 px-3 py-2 mb-2 fw-medium
-            "
-        >
-            <i class="bi bi-house-door-fill fs-5"></i>
-            <span>Início</span>
-        </a>
-
-
-        {{-- Favoritos --}}
-        <a
-            href="{{ route('usuario.favoritos') }}"
-            class="
-                sidebar-link
-                d-flex align-items-center gap-3
-                text-decoration-none
-                rounded-3 px-3 py-2 mb-2 fw-medium
-            "
-        >
-            <i class="bi bi-heart fs-5"></i>
-            <span>Favoritos</span>
-        </a>
-
-
-        {{-- Histórico --}}
-        <a
-            href="{{ route('usuario.historico') }}"
-            class="
-                sidebar-link
-                d-flex align-items-center gap-3
-                text-decoration-none
-                rounded-3 px-3 py-2 mb-2 fw-medium
-            "
-        >
-            <i class="bi bi-clock-history fs-5"></i>
-            <span>Histórico</span>
-        </a>
-
-
-        {{-- Biblioteca TCC --}}
-        <a
-            href="{{ route('usuario.biblioteca') }}"
-            class="
-                sidebar-link
-                d-flex align-items-center gap-3
-                text-decoration-none
-                rounded-3 px-3 py-2 mb-2 fw-medium
-            "
-        >
-            <i class="bi bi-mortarboard fs-5"></i>
-            <span>Biblioteca TCC</span>
-        </a>
-
-
-        {{-- Mensagens --}}
-        <a
-            href="{{ route('usuario.mensagens') }}"
-            class="
-                sidebar-link
-                d-flex align-items-center gap-3
-                text-decoration-none
-                rounded-3 px-3 py-2 mb-2 fw-medium
-            "
-        >
-            <i class="bi bi-chat-square-text fs-5"></i>
-            <span>Mensagens</span>
-        </a>
-
-
-        {{-- Perfil --}}
-        <a
-            href="{{ route('usuario.perfil') }}"
-            class="
-                sidebar-link
-                d-flex align-items-center gap-3
-                text-decoration-none
-                rounded-3 px-3 py-2 mb-2 fw-medium
-            "
-        >
-            <i class="bi bi-person fs-5"></i>
-            <span>Perfil</span>
-        </a>
-
-
-        {{-- =====================================================
-             ADMINISTRAÇÃO
-        ====================================================== --}}
-        @if(session('tipo_usuario') === 'admin')
-
-            <hr class="border-secondary my-3 opacity-25">
-
-            <div
-                class="text-uppercase text-white-50 small fw-bold px-3 mb-2"
-                style="
-                    font-size: .7rem;
-                    letter-spacing: .5px;
-                "
+            <img
+                src="{{ asset('images/bibliotek-logo.png') }}"
+                alt="BIBLIO-TEK"
+                class="sidebar-logo"
             >
-                Administração
-            </div>
+
+            <span class="sidebar-subtitle">
+                Área do Usuário
+            </span>
+
+        </a>
 
 
-            {{-- Usuários --}}
-            <a
-                href="{{ route('login') }}"
-                class="
-                    sidebar-link
-                    d-flex align-items-center gap-3
-                    text-decoration-none
-                    rounded-3 px-3 py-2 mb-2 fw-medium
-                "
-            >
-                <i class="bi bi-people fs-5"></i>
-                <span>Usuários</span>
+        {{-- MENU DE NAVEGAÇÃO --}}
+        <nav class="sidebar-nav">
+
+            {{-- Início --}}
+            <a href="{{ route('usuario.home') }}"
+               class="sidebar-link {{ request()->routeIs('usuario.home') ? 'active' : '' }}">
+
+                <i class="bi bi-grid-fill"></i>
+
+                <span>Início</span>
+
             </a>
 
 
-            {{-- Gerenciar livros --}}
-            <a
-                href="{{ route('login') }}"
-                class="
-                    sidebar-link
-                    d-flex align-items-center gap-3
-                    text-decoration-none
-                    rounded-3 px-3 py-2 mb-2 fw-medium
-                "
-            >
-                <i class="bi bi-journal-plus fs-5"></i>
-                <span>Gerenciar livros</span>
+            {{-- Favoritos --}}
+            <a href="{{ route('usuario.favoritos') }}"
+               class="sidebar-link {{ request()->routeIs('usuario.favoritos') ? 'active' : '' }}">
+
+                <i class="bi bi-heart"></i>
+
+                <span>Favoritos</span>
+
             </a>
 
 
-            {{-- Empréstimos --}}
-            <a
-                href="{{ route('login') }}"
-                class="
-                    sidebar-link
-                    d-flex align-items-center gap-3
-                    text-decoration-none
-                    rounded-3 px-3 py-2 mb-2 fw-medium
-                "
-            >
-                <i class="bi bi-arrow-left-right fs-5"></i>
-                <span>Empréstimos</span>
+            {{-- Histórico --}}
+            <a href="{{ route('usuario.historico') }}"
+               class="sidebar-link {{ request()->routeIs('usuario.historico') ? 'active' : '' }}">
+
+                <i class="bi bi-clock-history"></i>
+
+                <span>Histórico</span>
+
             </a>
 
-        @endif
+
+            {{-- Biblioteca --}}
+            <a href="{{ route('usuario.biblioteca') }}"
+               class="sidebar-link {{ request()->routeIs('usuario.biblioteca') ? 'active' : '' }}">
+
+                <i class="bi bi-book"></i>
+
+                <span>Biblioteca</span>
+
+            </a>
+
+
+            {{-- Perfil --}}
+            <a href="{{ route('usuario.perfil') }}"
+               class="sidebar-link {{ request()->routeIs('usuario.perfil') ? 'active' : '' }}">
+
+                <i class="bi bi-person"></i>
+
+                <span>Perfil</span>
+
+            </a>
+
+        </nav>
 
     </div>
 
 
-    {{-- =========================================================
+    {{-- =====================================
          RODAPÉ
-    ========================================================== --}}
-    <div
-        class="p-3"
-        style="border-top: 1px solid rgba(255,255,255,.08);"
-    >
+    ===================================== --}}
 
-        @if(session()->has('usuario') || session()->has('admin'))
+    <div class="sidebar-footer">
 
-            {{-- Sair --}}
-            <form
-                method="POST"
-                action="{{ route('logout') }}"
-            >
-                @csrf
+        {{-- BOTÃO SAIR --}}
+        <form method="POST" action="{{ route('logout') }}">
 
-                <button
-                    type="submit"
-                    class="
-                        sidebar-link
-                        sidebar-logout
-                        btn btn-link
-                        text-decoration-none
-                        w-100
-                        rounded-3
-                        px-3
-                        py-2
-                        d-flex
-                        align-items-center
-                        gap-3
-                        fw-medium
-                    "
-                >
-                    <i class="bi bi-box-arrow-left fs-5"></i>
-                    <span>Sair</span>
-                </button>
-            </form>
+            @csrf
 
-        @else
+            <button type="submit" class="sidebar-logout">
 
-        {{-- Botão Sair --}}
-        <div class="pt-4 border-t border-slate-800/80">
+                <i class="bi bi-box-arrow-left"></i>
 
-            <a href="{{ route('home') }}"
-            class="group flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-gray-400 hover:bg-red-500/10 hover:text-red-400 transition-all duration-200">
+                <span>Sair</span>
 
-                <i class="bi bi-box-arrow-left text-lg transition-transform duration-200 group-hover:-translate-x-1 text-gray-400 group-hover:text-red-400"></i>
+            </button>
 
-                <span>
-                    Sair
-                </span>
-
-            </a>
-
-        </div>
-
-        @endif
+        </form>
 
     </div>
 

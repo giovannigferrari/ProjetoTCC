@@ -1,200 +1,287 @@
+
 @extends('layouts.app')
 
 @section('title', 'Início')
 
 @section('content')
 
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | GARANTIR QUE AS VARIÁVEIS EXISTAM
+    |--------------------------------------------------------------------------
+    */
+
+    $slides = $slides ?? [];
+    $resumos = $resumos ?? [];
+    $livrosPorCategoria = $livrosPorCategoria ?? collect();
+
+    /*
+    |--------------------------------------------------------------------------
+    | FUNÇÃO VISUAL PARA STATUS
+    |--------------------------------------------------------------------------
+    */
+
+    $configurarStatus = function ($status) {
+
+        $status = mb_strtolower(trim((string) $status));
+
+        if (in_array($status, ['disponível', 'disponivel'])) {
+            return [
+                'texto' => 'Disponível',
+                'classe' => 'bg-success-subtle text-success'
+            ];
+        }
+
+        if (in_array($status, ['reservado', 'reservada'])) {
+            return [
+                'texto' => 'Reservado',
+                'classe' => 'bg-warning-subtle text-warning-emphasis'
+            ];
+        }
+
+        if (in_array($status, ['emprestado', 'emprestada'])) {
+            return [
+                'texto' => 'Emprestado',
+                'classe' => 'bg-danger-subtle text-danger'
+            ];
+        }
+
+        return [
+            'texto' => $status !== '' ? ucfirst($status) : 'Não informado',
+            'classe' => 'bg-secondary-subtle text-secondary'
+        ];
+    };
+
+@endphp
+
 <div class="d-flex min-vh-100 bg-light">
-    <div class="position-sticky top-0"style="height: 100vh;">
-    @include('partials.sidebar')
+
+    {{-- SIDEBAR --}}
+    <div class="position-sticky top-0 flex-shrink-0"
+         style="height: 100vh; z-index: 1000;">
+
+        @include('partials.sidebar')
+
     </div>
+
+
+    {{-- CONTEÚDO PRINCIPAL --}}
     <main class="flex-grow-1 overflow-hidden">
 
+        {{-- NAVBAR --}}
         @include('partials.navbar')
+
 
         <div class="container-fluid px-4 py-4">
 
-            {{-- CARROSSEL PRINCIPAL --}}
-            <div id="heroCarousel"
-                 class="carousel slide rounded-4 overflow-hidden mb-4 shadow-sm"
-                 data-bs-ride="carousel"
-                 data-bs-interval="5000">
 
-                <div class="carousel-indicators mb-3">
-                    @for($i = 0; $i < 3; $i++)
-                        <button type="button"
-                                data-bs-target="#heroCarousel"
-                                data-bs-slide-to="{{ $i }}"
-                                class="{{ $i === 0 ? 'active' : '' }}"
-                                aria-label="Slide {{ $i + 1 }}"></button>
-                    @endfor
-                </div>
+            {{-- ================================================= --}}
+            {{-- 1. CABEÇALHO --}}
+            {{-- ================================================= --}}
 
-                @php
-                    $slides = [
-                        [
-                            'imagem' => 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=2000&auto=format&fit=crop',
-                            'titulo' => 'TCCs em Destaque',
-                            'texto' => 'Confira os trabalhos acadêmicos mais acessados pelos alunos este semestre.',
-                            'botao' => 'Ver TCCs',
-                            'link' => '#tcc',
-                            'cor' => '#E25C3C'
-                        ],
-                        [
-                            'imagem' => 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=2000&auto=format&fit=crop',
-                            'titulo' => 'Livros Recomendados',
-                            'texto' => 'Explore as novas adições do catálogo de leitura complementar para este mês.',
-                            'botao' => 'Explorar',
-                            'link' => '#acervo',
-                            'cor' => '#E25C3C'
-                        ],
-                        [
-                            'imagem' => 'https://images.unsplash.com/photo-1456324504439-367cee3b3c32?q=80&w=2000&auto=format&fit=crop',
-                            'titulo' => 'Conheça nosso Acervo',
-                            'texto' => 'Encontre livros, artigos e materiais acadêmicos para complementar seus estudos.',
-                            'botao' => 'Ver Acervo',
-                            'link' => '#acervo',
-                            'cor' => '#E25C3C'
-                        ]
-                    ];
-                @endphp
+            <div class="mb-4">
 
-                <div class="carousel-inner" style="height:340px;">
+                <h3 class="fw-bold mb-1" style="color: #090D28;">
+                    Bem-vindo à BIBLIO-TEK!
+                </h3>
 
-                    @foreach($slides as $index => $slide)
-
-                        <div class="carousel-item {{ $index === 0 ? 'active' : '' }} h-100">
-
-                            <div class="h-100"
-                                 style="
-                                    background:
-                                    linear-gradient(
-                                        to right,
-                                        rgba(20,15,30,.92),
-                                        rgba(20,15,30,.35)
-                                    ),
-                                    url('{{ $slide['imagem'] }}') center/cover;
-                                 ">
-
-                                <div class="h-100 d-flex flex-column justify-content-center p-5 text-white"
-                                     style="max-width:640px; margin-left:40px;">
-
-                                    <h1 class="display-6 fw-bold mb-3">
-                                        {{ $slide['titulo'] }}
-                                    </h1>
-
-                                    <p class="fs-6 opacity-75 mb-4"
-                                       style="max-width:400px;">
-                                        {{ $slide['texto'] }}
-                                    </p>
-
-                                    <a href="{{ $slide['link'] }}"
-                                       class="btn text-white px-4 py-2 rounded-3 fw-medium align-self-start"
-                                       style="background:{{ $slide['cor'] }}; border:0;">
-                                        {{ $slide['botao'] }}
-                                    </a>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    @endforeach
-
-                </div>
-
-                <button class="carousel-control-prev"
-                        type="button"
-                        data-bs-target="#heroCarousel"
-                        data-bs-slide="prev">
-
-                    <span class="btn rounded-circle d-flex align-items-center justify-content-center p-0"
-                          style="width:40px;height:40px;background:rgba(255,255,255,.15);">
-
-                        <i class="bi bi-chevron-left text-white"></i>
-
-                    </span>
-
-                </button>
-
-                <button class="carousel-control-next"
-                        type="button"
-                        data-bs-target="#heroCarousel"
-                        data-bs-slide="next">
-
-                    <span class="btn rounded-circle d-flex align-items-center justify-content-center p-0"
-                          style="width:40px;height:40px;background:rgba(255,255,255,.15);">
-
-                        <i class="bi bi-chevron-right text-white"></i>
-
-                    </span>
-
-                </button>
+                <p class="text-secondary mb-0">
+                    Explore nossa biblioteca e descubra novos conhecimentos.
+                </p>
 
             </div>
 
 
-            {{-- CARDS DE RESUMO --}}
-            <section id="acervo" class="mb-5">
 
-                @php
-                    $resumos = [
-                        [
-                            'icone' => 'bi-book',
-                            'titulo' => 'Acervo Total',
-                            'valor' => $livrosPorCategoria->flatten()->count() . ' livros',
-                            'fundo' => '#F8F9FA',
-                            'cor' => '#6c757d'
-                        ],
-                        [
-                            'icone' => 'bi-graph-up-arrow',
-                            'titulo' => 'Em Alta',
-                            'valor' => '23 reservas hoje',
-                            'fundo' => '#FFF5F5',
-                            'cor' => '#dc3545'
-                        ],
-                        [
-                            'icone' => 'bi-stars',
-                            'titulo' => 'Novidades',
-                            'valor' => '12 novos títulos',
-                            'fundo' => '#F0F4FF',
-                            'cor' => '#0d6efd'
-                        ]
-                    ];
-                @endphp
+            {{-- ================================================= --}}
+            {{-- 2. CARROSSEL PRINCIPAL --}}
+            {{-- ================================================= --}}
 
-                <div class="row g-4">
+            @if(count($slides) > 0)
 
-                    @foreach($resumos as $resumo)
+                <div id="heroCarousel"
+                     class="carousel slide mb-4"
+                     data-bs-ride="carousel"
+                     data-bs-interval="5000">
 
-                        <div class="col-xl-4 col-md-6">
+                    {{-- INDICADORES --}}
+                    <div class="carousel-indicators">
 
-                            <div class="card border-0 shadow-sm rounded-4 h-100">
+                        @foreach($slides as $index => $slide)
 
-                                <div class="card-body p-4 d-flex align-items-center gap-3">
+                            <button
+                                type="button"
+                                data-bs-target="#heroCarousel"
+                                data-bs-slide-to="{{ $index }}"
+                                class="{{ $index === 0 ? 'active' : '' }}"
+                                aria-current="{{ $index === 0 ? 'true' : 'false' }}"
+                                aria-label="Slide {{ $index + 1 }}">
+                            </button>
 
-                                    <div class="border rounded-3 d-flex align-items-center justify-content-center"
-                                         style="
-                                            width:50px;
-                                            height:50px;
-                                            background:{{ $resumo['fundo'] }};
-                                         ">
+                        @endforeach
 
-                                        <i class="bi {{ $resumo['icone'] }} fs-5"
-                                           style="color:{{ $resumo['cor'] }};"></i>
+                    </div>
+
+
+                    {{-- SLIDES --}}
+                    <div class="carousel-inner rounded-4 shadow-sm"
+                         style="height: 340px;">
+
+                        @foreach($slides as $index => $slide)
+
+                            @php
+                                $imagemSlide = $slide['imagem'] ?? null;
+                                $corSlide = $slide['cor'] ?? '#EA580C';
+                            @endphp
+
+                            <div class="carousel-item {{ $index === 0 ? 'active' : '' }} h-100">
+
+                                <div class="h-100 d-flex align-items-center"
+                                     style="
+                                        background:
+                                        linear-gradient(
+                                            to right,
+                                            rgba(9,13,40,.94),
+                                            rgba(9,13,40,.55)
+                                        ),
+                                        @if(!empty($imagemSlide))
+                                            url('{{ $imagemSlide }}') center/cover
+                                        @else
+                                            linear-gradient(120deg, #090D28, #29345F)
+                                        @endif;
+                                     ">
+
+                                    <div class="px-4 px-md-5 py-4 text-white"
+                                         style="max-width: 700px;">
+
+                                        <span class="badge rounded-pill mb-3 px-3 py-2"
+                                              style="background-color: {{ $corSlide }};">
+
+                                            BIBLIO-TEK
+
+                                        </span>
+
+                                        <h2 class="fw-bold mb-3"
+                                            style="font-size: clamp(25px, 4vw, 38px);">
+
+                                            {{ $slide['titulo'] ?? 'Explore nossa biblioteca' }}
+
+                                        </h2>
+
+                                        <p class="mb-4 text-white-50"
+                                           style="font-size: 15px;">
+
+                                            {{ $slide['texto'] ?? 'Descubra novos livros e conhecimentos.' }}
+
+                                        </p>
+
+                                        @if(!empty($slide['botao']))
+
+                                            <a href="{{ $slide['link'] ?? '#acervo' }}"
+                                               class="btn btn-lg text-white fw-semibold px-4"
+                                               style="background-color: {{ $corSlide }}; border: none;">
+
+                                                {{ $slide['botao'] }}
+
+                                                <i class="bi bi-arrow-right ms-2"></i>
+
+                                            </a>
+
+                                        @endif
 
                                     </div>
 
-                                    <div>
+                                </div>
 
-                                        <span class="text-secondary small fw-medium">
-                                            {{ $resumo['titulo'] }}
-                                        </span>
+                            </div>
 
-                                        <h5 class="fw-bold mb-0 text-dark">
-                                            {{ $resumo['valor'] }}
-                                        </h5>
+                        @endforeach
+
+                    </div>
+
+
+                    {{-- CONTROLES --}}
+                    @if(count($slides) > 1)
+
+                        <button class="carousel-control-prev"
+                                type="button"
+                                data-bs-target="#heroCarousel"
+                                data-bs-slide="prev">
+
+                            <span class="carousel-control-prev-icon"></span>
+
+                            <span class="visually-hidden">Anterior</span>
+
+                        </button>
+
+                        <button class="carousel-control-next"
+                                type="button"
+                                data-bs-target="#heroCarousel"
+                                data-bs-slide="next">
+
+                            <span class="carousel-control-next-icon"></span>
+
+                            <span class="visually-hidden">Próximo</span>
+
+                        </button>
+
+                    @endif
+
+                </div>
+
+            @endif
+
+
+
+            {{-- ================================================= --}}
+            {{-- 3. RESUMO DA BIBLIOTECA --}}
+            {{-- ================================================= --}}
+
+            @if(count($resumos) > 0)
+
+                <div class="row g-3 mb-5">
+
+                    @foreach($resumos as $resumo)
+
+                        <div class="col-12 col-sm-6 col-xl-4">
+
+                            <div class="card border-0 shadow-sm rounded-4 h-100">
+
+                                <div class="card-body p-4">
+
+                                    <div class="d-flex align-items-center justify-content-between">
+
+                                        <div>
+
+                                            <p class="text-secondary mb-2"
+                                               style="font-size: 14px;">
+
+                                                {{ $resumo['titulo'] ?? 'Indicador' }}
+
+                                            </p>
+
+                                            <h3 class="fw-bold mb-0"
+                                                style="color: #090D28;">
+
+                                                {{ $resumo['valor'] ?? 0 }}
+
+                                            </h3>
+
+                                        </div>
+
+                                        <div class="rounded-3 d-flex align-items-center justify-content-center"
+                                             style="
+                                                width: 55px;
+                                                height: 55px;
+                                                background: {{ $resumo['fundo'] ?? '#FFF7ED' }};
+                                                color: {{ $resumo['cor'] ?? '#EA580C' }};
+                                             ">
+
+                                            <i class="bi {{ $resumo['icone'] ?? 'bi-book' }}"
+                                               style="font-size: 25px;"></i>
+
+                                        </div>
 
                                     </div>
 
@@ -208,139 +295,163 @@
 
                 </div>
 
-            </section>
+            @endif
 
 
-            {{-- LIVROS POR CATEGORIA --}}
-            <div id="tcc">
+
+            {{-- ================================================= --}}
+            {{-- 4. ACERVO DE LIVROS --}}
+            {{-- ================================================= --}}
+
+            <div id="acervo" class="mb-4">
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+
+                    <div>
+
+                        <h4 class="fw-bold mb-1" style="color: #090D28;">
+                            Nosso acervo
+                        </h4>
+
+                        <p class="text-secondary mb-0">
+                            Explore os livros disponíveis em nossa biblioteca.
+                        </p>
+
+                    </div>
+
+                </div>
+
 
                 @forelse($livrosPorCategoria as $categoria => $livros)
 
-                    <section class="mb-5">
+                    @php
+                        $idCarrossel = 'categoria-' . $loop->index;
 
-                        {{-- CABEÇALHO --}}
-                        <div class="d-flex justify-content-between align-items-center mb-3">
+                        $livros = $livros->unique('id_livro')->values();
+                    @endphp
 
-                            <div>
 
-                                <h2 class="fw-bold mb-1">
-                                    {{ $categoria }}
-                                </h2>
+                    {{-- TÍTULO DA CATEGORIA --}}
+                    <div class="d-flex align-items-center justify-content-between mb-3 mt-4">
 
-                                <small class="text-secondary">
-                                    {{ $livros->unique('id_livro')->count() }} livros disponíveis
-                                </small>
+                        <div>
 
-                            </div>
+                            <h5 class="fw-bold mb-0" style="color: #090D28;">
 
-                            <div class="d-flex gap-2">
+                                {{ $categoria }}
 
-                                <button type="button"
-                                        class="btn btn-sm bg-white rounded-circle shadow-sm border-0 categoria-prev"
-                                        style="width:35px;height:35px;"
-                                        aria-label="Livros anteriores">
+                            </h5>
 
-                                    <i class="bi bi-chevron-left text-secondary"></i>
+                            <small class="text-secondary">
 
-                                </button>
+                                {{ $livros->count() }}
+                                {{ $livros->count() === 1 ? 'livro cadastrado' : 'livros cadastrados' }}
 
-                                <button type="button"
-                                        class="btn btn-sm bg-white rounded-circle shadow-sm border-0 categoria-next"
-                                        style="width:35px;height:35px;"
-                                        aria-label="Próximos livros">
-
-                                    <i class="bi bi-chevron-right text-secondary"></i>
-
-                                </button>
-
-                            </div>
+                            </small>
 
                         </div>
 
 
-                        {{-- CARROSSEL DOS LIVROS --}}
-                        <div class="categoria-carousel d-flex gap-3 overflow-auto pb-3"
-                             style="
-                                scrollbar-width:none;
-                                -ms-overflow-style:none;
-                                scroll-behavior:smooth;
-                             ">
+                        @if($livros->count() > 3)
 
-                            @foreach($livros->unique('id_livro') as $livro)
+                            <div class="d-flex gap-2">
 
-                                @php
+                                <button type="button"
+                                        class="btn btn-outline-secondary btn-sm rounded-circle"
+                                        onclick="moverCarrossel('{{ $idCarrossel }}', -1)">
 
-                                    $capa = $livro->capa_livro;
+                                    <i class="bi bi-chevron-left"></i>
 
-                                    if ($capa && filter_var($capa, FILTER_VALIDATE_URL)) {
-                                        $capaUrl = $capa;
-                                    } elseif ($capa) {
-                                        $caminhoLimpo = ltrim(str_replace(['public/', '/public/'], '', $capa), '/');
-                                        $capaUrl = asset($caminhoLimpo);
-                                    } else {
-                                        $capaUrl = null;
-                                    }
+                                </button>
 
-                                @endphp
+                                <button type="button"
+                                        class="btn btn-outline-secondary btn-sm rounded-circle"
+                                        onclick="moverCarrossel('{{ $idCarrossel }}', 1)">
 
-                                <div class="card border-0 shadow-sm rounded-4 flex-shrink-0 overflow-hidden"
-                                     style="width:190px;">
+                                    <i class="bi bi-chevron-right"></i>
+
+                                </button>
+
+                            </div>
+
+                        @endif
+
+                    </div>
+
+
+
+                    {{-- CARROSSEL DE LIVROS --}}
+                    <div id="{{ $idCarrossel }}"
+                         class="d-flex gap-3 overflow-auto pb-3 categoria-carrossel"
+                         style="
+                            scroll-behavior: smooth;
+                            scrollbar-width: none;
+                         ">
+
+                        @foreach($livros as $livro)
+
+                            @php
+                                $caminhoCapa = trim((string) $livro->capa_livro);
+
+                                if ($caminhoCapa && preg_match('/^https?:\/\//i', $caminhoCapa)) {
+                                    $imagemCapa = $caminhoCapa;
+                                } elseif ($caminhoCapa) {
+                                    $imagemCapa = asset('storage/' . ltrim($caminhoCapa, '/'));
+                                } else {
+                                    $imagemCapa = null;
+                                }
+
+                                $status = $configurarStatus($livro->status_livro ?? '');
+
+                                $favorito = (bool) ($livro->favorito ?? false);
+                            @endphp
+
+
+                            <div class="livro-card flex-shrink-0">
+
+                                <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
 
                                     {{-- CAPA --}}
-                                    <div class="position-relative"
-                                         style="height:250px;">
+                                    <div class="position-relative bg-light"
+                                         style="height: 220px;">
 
-                                        @if($capaUrl)
+                                        @if($imagemCapa)
 
-                                            <img src="{{ $capaUrl }}"
-                                                 class="w-100 h-100"
-                                                 style="object-fit:cover;"
-                                                 alt="{{ $livro->titulo_livro }}"
-                                                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('d-none');">
+                                            <img
+                                                src="{{ $imagemCapa }}"
+                                                alt="Capa de {{ $livro->titulo_livro }}"
+                                                class="w-100 h-100"
+                                                style="object-fit: cover;"
+                                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
 
-                                            <div class="d-none h-100 bg-light align-items-center justify-content-center">
+                                            <div class="w-100 h-100 align-items-center justify-content-center"
+                                                 style="display: none; position: absolute; inset: 0;">
 
                                                 <i class="bi bi-book text-secondary"
-                                                   style="font-size:55px;"></i>
+                                                   style="font-size: 55px;"></i>
 
                                             </div>
 
                                         @else
 
-                                            <div class="h-100 bg-light d-flex align-items-center justify-content-center">
+                                            <div class="w-100 h-100 d-flex align-items-center justify-content-center">
 
                                                 <i class="bi bi-book text-secondary"
-                                                   style="font-size:55px;"></i>
+                                                   style="font-size: 55px;"></i>
 
                                             </div>
 
                                         @endif
 
 
-                                        {{-- STATUS --}}
-                                        <span class="position-absolute top-0 start-0 m-2 badge rounded-pill
-                                            @if($livro->status_livro === 'Disponível')
-                                                text-bg-success
-                                            @elseif($livro->status_livro === 'Reservado')
-                                                text-bg-warning
-                                            @else
-                                                text-bg-danger
-                                            @endif">
-
-                                            {{ $livro->status_livro }}
-
-                                        </span>
-
-
                                         {{-- FAVORITO --}}
-                                        <button type="button"
-                                                class="favorito-btn btn bg-white rounded-circle shadow-sm
-                                                       position-absolute top-0 end-0 m-2
-                                                       d-flex align-items-center justify-content-center"
-                                                style="width:35px;height:35px;"
-                                                aria-label="Adicionar aos favoritos">
+                                        <button
+                                            type="button"
+                                            class="btn btn-light rounded-circle shadow-sm position-absolute top-0 end-0 m-2 btn-favorito"
+                                            data-favorito="{{ $favorito ? '1' : '0' }}"
+                                            aria-label="Favoritar livro">
 
-                                            <i class="bi bi-heart text-secondary"></i>
+                                            <i class="bi {{ $favorito ? 'bi-heart-fill text-danger' : 'bi-heart text-secondary' }}"></i>
 
                                         </button>
 
@@ -350,34 +461,49 @@
                                     {{-- INFORMAÇÕES --}}
                                     <div class="card-body p-3">
 
-                                        <h6 class="fw-bold mb-1"
-                                            style="
-                                                min-height:40px;
-                                                display:-webkit-box;
-                                                -webkit-line-clamp:2;
-                                                -webkit-box-orient:vertical;
-                                                overflow:hidden;
-                                            ">
+                                        <div class="mb-2">
+
+                                            <span class="badge rounded-pill {{ $status['classe'] }}">
+
+                                                {{ $status['texto'] }}
+
+                                            </span>
+
+                                        </div>
+
+
+                                        <h6 class="fw-bold mb-1 livro-titulo"
+                                            title="{{ $livro->titulo_livro }}">
 
                                             {{ $livro->titulo_livro }}
 
                                         </h6>
 
-                                        <p class="text-secondary small mb-2 text-truncate">
 
-                                            {{ $livro->autor_livro }}
+                                        <p class="text-secondary small mb-2">
+
+                                            {{ $livro->autor_livro ?? 'Autor não informado' }}
 
                                         </p>
 
-                                        <div class="d-flex align-items-center gap-1">
 
-                                            <i class="bi bi-star-fill text-warning"></i>
+                                        <div class="d-flex align-items-center justify-content-between">
 
-                                            <small class="fw-semibold">
+                                            <span class="small text-warning">
 
-                                                {{ number_format($livro->avaliacao_livro, 1, ',', '.') }}
+                                                <i class="bi bi-star-fill"></i>
 
-                                            </small>
+                                                {{ $livro->avaliacao_livro ?? 'Sem avaliação' }}
+
+                                            </span>
+
+                                            <span class="small text-secondary">
+
+                                                <i class="bi bi-book"></i>
+
+                                                Livro
+
+                                            </span>
 
                                         </div>
 
@@ -385,33 +511,57 @@
 
                                 </div>
 
-                            @endforeach
+                            </div>
 
-                        </div>
+                        @endforeach
 
-                    </section>
+                    </div>
 
                 @empty
 
-                    {{-- NENHUM LIVRO --}}
-                    <div class="text-center py-5">
+                    <div class="card border-0 shadow-sm rounded-4">
 
-                        <i class="bi bi-book text-secondary"
-                           style="font-size:70px;"></i>
+                        <div class="card-body text-center py-5">
 
-                        <h3 class="fw-bold mt-3">
-                            Nenhum livro encontrado
-                        </h3>
+                            <i class="bi bi-book"
+                               style="font-size: 55px; color: #CBD5E1;"></i>
 
-                        <p class="text-secondary">
-                            Ainda não existem livros cadastrados na biblioteca.
-                        </p>
+                            <h5 class="fw-bold mt-3" style="color: #090D28;">
+
+                                Nenhum livro encontrado
+
+                            </h5>
+
+                            <p class="text-secondary mb-0">
+
+                                Ainda não existem livros cadastrados na biblioteca.
+
+                            </p>
+
+                        </div>
 
                     </div>
 
                 @endforelse
 
             </div>
+
+
+
+            {{-- ================================================= --}}
+            {{-- 5. RODAPÉ --}}
+            {{-- ================================================= --}}
+
+            <div class="text-center text-secondary py-4 mt-4 border-top">
+
+                <small>
+
+                    © {{ date('Y') }} BIBLIO-TEK — Sistema de Biblioteca Digital.
+
+                </small>
+
+            </div>
+
 
         </div>
 
@@ -420,62 +570,147 @@
 </div>
 
 
-{{-- JAVASCRIPT --}}
+
+{{-- ================================================= --}}
+{{-- 6. ESTILOS --}}
+{{-- ================================================= --}}
+
+<style>
+
+    .livro-card {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .livro-card .card {
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .livro-card .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 22px rgba(0,0,0,.10) !important;
+    }
+
+    .livro-titulo {
+        color: #090D28;
+        font-size: 14px;
+        line-height: 1.4;
+        min-height: 40px;
+
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+
+        overflow: hidden;
+    }
+
+    .categoria-carrossel::-webkit-scrollbar {
+        display: none;
+    }
+
+    .btn-favorito {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-favorito:hover {
+        transform: scale(1.08);
+    }
+
+    @media (max-width: 768px) {
+
+        .livro-card {
+            width: 165px;
+            min-width: 165px;
+        }
+
+        #heroCarousel {
+            height: 300px;
+        }
+
+        #heroCarousel .carousel-inner {
+            height: 300px !important;
+        }
+
+    }
+
+</style>
+
+
+
+{{-- ================================================= --}}
+{{-- 7. JAVASCRIPT --}}
+{{-- ================================================= --}}
+
 <script>
 
-document.addEventListener('DOMContentLoaded', function () {
+    /*
+    |--------------------------------------------------------------------------
+    | MOVIMENTAÇÃO DOS CARROSSEIS DE CATEGORIAS
+    |--------------------------------------------------------------------------
+    */
 
-    // Navegação das categorias
-    document.querySelectorAll('section').forEach(function (section) {
+    function moverCarrossel(id, direcao) {
 
-        const carousel = section.querySelector('.categoria-carousel');
-        const prev = section.querySelector('.categoria-prev');
-        const next = section.querySelector('.categoria-next');
+        const carrossel = document.getElementById(id);
 
-        if (!carousel) return;
+        if (!carrossel) {
+            return;
+        }
 
-        next?.addEventListener('click', function () {
-            carousel.scrollBy({
-                left: 420,
-                behavior: 'smooth'
-            });
+        const distancia = carrossel.clientWidth * 0.75;
+
+        carrossel.scrollBy({
+            left: distancia * direcao,
+            behavior: 'smooth'
         });
 
-        prev?.addEventListener('click', function () {
-            carousel.scrollBy({
-                left: -420,
-                behavior: 'smooth'
-            });
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | BOTÃO DE FAVORITOS
+    |--------------------------------------------------------------------------
+    |
+    | Esta interação altera apenas o ícone visualmente.
+    | Para salvar no banco, será necessário integrar uma rota
+    | e um método de favoritos no controller.
+    |
+    */
+
+    document.querySelectorAll('.btn-favorito').forEach(function(botao) {
+
+        botao.addEventListener('click', function() {
+
+            const icone = this.querySelector('i');
+
+            const estaFavoritado = this.dataset.favorito === '1';
+
+            if (estaFavoritado) {
+
+                this.dataset.favorito = '0';
+
+                icone.classList.remove('bi-heart-fill', 'text-danger');
+
+                icone.classList.add('bi-heart', 'text-secondary');
+
+            } else {
+
+                this.dataset.favorito = '1';
+
+                icone.classList.remove('bi-heart', 'text-secondary');
+
+                icone.classList.add('bi-heart-fill', 'text-danger');
+
+            }
+
         });
 
     });
-
-
-    // Favoritos
-    document.querySelectorAll('.favorito-btn').forEach(function (button) {
-
-        button.addEventListener('click', function () {
-
-            const icon = this.querySelector('i');
-            const ativo = icon.classList.contains('bi-heart-fill');
-
-            icon.classList.toggle('bi-heart', ativo);
-            icon.classList.toggle('bi-heart-fill', !ativo);
-            icon.classList.toggle('text-secondary', ativo);
-            icon.classList.toggle('text-danger', !ativo);
-
-            this.setAttribute(
-                'aria-label',
-                ativo
-                    ? 'Adicionar aos favoritos'
-                    : 'Remover dos favoritos'
-            );
-
-        });
-
-    });
-
-});
 
 </script>
 

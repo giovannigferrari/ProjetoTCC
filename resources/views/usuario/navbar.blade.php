@@ -1,9 +1,10 @@
-<nav class="navbar bg-white border-bottom px-4 py-3">
+
+<nav class="navbar bg-white border-bottom px-3 px-md-4 py-3">
 
     <div class="container-fluid p-0">
 
-        {{-- Pesquisa --}}
-        <div class="flex-grow-1" style="max-width: 600px;">
+        {{-- BARRA DE PESQUISA --}}
+        <div class="flex-grow-1 me-3" style="max-width: 600px;">
 
             <div class="input-group">
 
@@ -12,7 +13,8 @@
                 </span>
 
                 <input
-                    type="text"
+                    type="search"
+                    name="busca"
                     class="form-control bg-light border-0 shadow-none"
                     placeholder="Pesquisar livros, autores, categorias..."
                     aria-label="Pesquisar">
@@ -21,35 +23,38 @@
 
         </div>
 
-        {{-- Ações --}}
-        <div class="d-flex align-items-center gap-3">
+        {{-- AVATAR DO USUÁRIO --}}
+        <div class="d-flex align-items-center">
 
-            {{-- Notificações --}}
-            <button
-                type="button"
-                class="btn btn-light rounded-circle position-relative d-flex align-items-center justify-content-center"
-                style="width: 42px; height: 42px;"
-                aria-label="Notificações">
+            <a href="{{ route('usuario.perfil') }}"
+               class="rounded-circle overflow-hidden d-flex align-items-center justify-content-center border shadow-sm text-decoration-none"
+               style="width: 44px; height: 44px; background: #f1f3f5;"
+               title="Meu perfil"
+               aria-label="Meu perfil">
 
-                <i class="bi bi-bell"></i>
+                @if(!empty($avatarUrl))
 
-                <span
-                    class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
-                </span>
+                    <img
+                        src="{{ $avatarUrl }}"
+                        alt="{{ $usuarioNavbar->nome_usuario ?? 'Foto do usuário' }}"
+                        class="w-100 h-100"
+                        style="object-fit: cover;"
+                        onerror="this.style.display='none'; this.nextElementSibling.classList.remove('d-none');">
 
-            </button>
+                    {{-- AVATAR PADRÃO CASO A IMAGEM FALHE --}}
+                    <i class="bi bi-person-fill fs-3 text-secondary d-none"></i>
 
-            {{-- Mensagens --}}
-            <button
-                type="button"
-                class="btn btn-light rounded-circle d-flex align-items-center justify-content-center"
-                style="width: 42px; height: 42px;"
-                aria-label="Mensagens">
+                @else
 
-                <i class="bi bi-chat-dots"></i>
+                    {{-- AVATAR PADRÃO --}}
+                    <i class="bi bi-person-fill fs-3 text-secondary"></i>
 
-            </button>
+                @endif
+
+            </a>
+
         </div>
+
     </div>
 
 </nav>
