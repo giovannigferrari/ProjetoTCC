@@ -39,4 +39,12 @@ class Usuario extends Model
             'id_administrador'
         );
     }
+    public function reservas()
+{
+    return $this->hasMany(
+        Reserva::class,
+        'id_usuario',
+        'id_usuario'
+    );
+}
 }

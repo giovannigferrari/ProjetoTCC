@@ -14,7 +14,8 @@ return new class extends Migration
             $table->string('email_usuario')->unique();
             $table->string('telefone_usuario')->nullable();
             $table->string('matricula_usuario');
-            $table->string('turma')->nullable(); // Adicionado para suportar a turma na tela
+            $table->string('turma')->nullable();
+            $table->string('avatar')->nullable(); // <-- ADICIONADO AQUI!
             $table->string('senha_usuario');
             $table->string('tipo_usuario'); // Ex: Aluno, Admin
             $table->string('status_usuario')->default('Ativo'); // Ativo ou Suspenso

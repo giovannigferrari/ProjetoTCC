@@ -1,34 +1,43 @@
 <?php
 
-namespace Database\Factories;
+namespace App\Models;
 
-use App\Models\Administrador;
-use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
-class UsuarioFactory extends Factory
+class User extends Authenticatable
 {
-    public function definition(): array
+    use HasFactory, Notifiable;
+
+    // Define explicitamente a tabela correta no banco de dados
+    protected $table = 'usuarios';
+
+    // Define a chave primária personalizada
+    protected $primaryKey = 'id_usuario';
+
+    // Campos permitidos para salvamento em massa
+    protected $fillable = [
+        'nome_usuario',
+        'email_usuario',
+        'telefone_usuario',
+        'matricula_usuario',
+        'senha_usuario',
+        'tipo_usuario',
+        'status_usuario',
+        'id_adm_cadastro',
+        'data_cadastro',
+        'avatar', // Adicione aqui se já tiver criado a coluna na base de dados
+    ];
+
+    // Ocultar o campo de senha em arrays/JSON
+    protected $hidden = [
+        'senha_usuario',
+    ];
+
+    // Informa ao Laravel que a senha usa a coluna customizada 'senha_usuario'
+    public function getAuthPassword()
     {
-        return [
-            'nome_usuario' => fake()->name(),
-
-            'email_usuario' => fake()->unique()->safeEmail(),
-
-            'telefone_usuario' => fake()->numerify('(##) #####-####'),
-
-            'matricula_usuario' => fake()->unique()->numerify('########'),
-
-            'senha_usuario' => Hash::make('123456'),
-
-            'tipo_usuario' => 'Aluno',
-
-            'status_usuario' => 'Ativo',
-
-            'id_adm_cadastro' => Administrador::inRandomOrder()
-                ->value('id_administrador'),
-
-            'data_cadastro' => now(),
-        ];
+        return $this->senha_usuario;
     }
 }

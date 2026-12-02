@@ -1,34 +1,38 @@
+
 <!DOCTYPE html>
-<html lang="pt-BR" class="h-full bg-slate-100">
+<html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BIBLIO-TEK - Upload de TCC</title>
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>BIBLIO-TEK | Gerenciar Livros</title>
+
+    {{-- Bootstrap --}}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    {{-- Bootstrap Icons --}}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    {{-- Tailwind sem reset para preservar os estilos Bootstrap --}}
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            dark: '#090D28',
-                            orange: '#ea580c',
-                        }
-                    }
+        tailwind = {
+            config: {
+                corePlugins: {
+                    preflight: false
                 }
             }
-        }
+        };
     </script>
 
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
-<body class="h-full font-sans antialiased text-slate-800 bg-slate-100">
+<body class="bg-slate-50 font-sans antialiased">
 
-<div class="min-h-screen flex flex-col lg:flex-row">
+<div class="flex min-h-screen bg-slate-50">
 
     {{-- SIDEBAR TAILWIND --}}
     @include('admin.sidebar')

@@ -1,255 +1,66 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
 
-use App\Http\Controllers\AdminEmprestimoController;
-use App\Http\Controllers\AdminLivroController;
-use App\Http\Controllers\AdminLoginController;
-use App\Http\Controllers\AdminMensagemController;
-use App\Http\Controllers\AdminTccController;
-use App\Http\Controllers\AdminUsuarioController;
-use App\Http\Controllers\HomeController;
+// ============================================================
+// CONTROLLERS
+// ============================================================
+
+// Autenticação
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\RegisterController;
-use App\Http\Controllers\LivroController;
-use App\Http\Controllers\AdminController;
+
+// Página inicial
+use App\Http\Controllers\HomeController;
+
+// Área do usuário
 use App\Http\Controllers\UsuarioController;
-use App\Http\Controllers\EmprestimoController;
-use App\Http\Controllers\TccController;
-use App\Http\Controllers\MensagemController;
-use App\Http\Controllers\UsuarioFavoritos;
 use App\Http\Controllers\UsuarioHistorico;
 use App\Http\Controllers\UsuarioBiblioteca;
 use App\Http\Controllers\UsuarioMensagens;
 use App\Http\Controllers\UsuarioPerfil;
-use App\Http\Controllers\FavoritoController;
+use App\Http\Controllers\UsuarioFavoritos;
+use App\Http\Controllers\UsuarioReservaLivroController;
+use App\Http\Controllers\UsuarioLivrosController;
+use App\Http\Controllers\TccController;
 
-Route::prefix('usuario')->name('usuario.')->group(function () {
-    Route::get('/perfil', [UsuarioPerfil::class, 'index'])->name('perfil');
-    Route::put('/perfil/update', [UsuarioPerfil::class, 'update'])->name('perfil.update');
-});
+// Administração
+use App\Http\Controllers\AdminHomeController;
+use App\Http\Controllers\AdminEmprestimoController;
+use App\Http\Controllers\AdminLivroController;
+use App\Http\Controllers\AdminMensagemController;
+use App\Http\Controllers\AdminTccController;
+use App\Http\Controllers\AdminUsuarioController;
 
-
-Route::prefix('usuario')->name('usuario.')->group(function () {
-    // ... rotas anteriores ...
-    Route::get('/tccs', [TccController::class, 'index'])->name('tccs');
-    Route::get('/tccs/{id}/download', [TccController::class, 'download'])->name('tccs.download');
-});
-
-
-Route::prefix('usuario')->name('usuario.')->group(function () {
-    Route::get('/favoritos', [FavoritoController::class, 'index'])->name('favoritos');
-    Route::post('/favoritos/toggle/{id}', [FavoritoController::class, 'toggle'])->name('favoritos.toggle');
-});
-
-// Coloque esta linha PRIMEIRO:
-// E o resource DEPOIS:
-
-
-// 1. PRIMEIRO as rotas estáticas e específicas
-Route::get('/admin/livros/buscar-api', [AdminLivroController::class, 'buscarApi'])->name('admin.livros.buscar-api');
-
-// 2. DEPOIS as rotas de recursos ou com parâmetros dinâmicos
-Route::resource('admin/livros', AdminLivroController::class);
-
-
-// Certifique-se de que está dentro do grupo de administradores, se houver middleware
-Route::patch('/admin/usuarios/{id}/suspender', [AdminUsuarioController::class, 'suspender'])->name('admin.usuarios.suspender');
-
-Route::get('/livros/buscar-api', [AdminLivroController::class, 'buscarApi'])->name('livros.buscarApi');
-
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/livros', [AdminLivroController::class, 'index'])->name('livros');
-    Route::post('/livros', [AdminLivroController::class, 'store'])->name('livros.store');
-    Route::put('/livros/{id}', [AdminLivroController::class, 'update'])->name('livros.update');
-    Route::delete('/livros/{id}', [AdminLivroController::class, 'destroy'])->name('livros.destroy');
-});
-
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/usuarios', [AdminUsuarioController::class, 'index'])->name('usuarios');
-    Route::put('/usuarios/{id}', [AdminUsuarioController::class, 'update'])->name('usuarios.update');
-    Route::patch('/usuarios/{id}/status', [AdminUsuarioController::class, 'toggleStatus'])->name('usuarios.toggleStatus');
-    Route::delete('/usuarios/{id}', [AdminUsuarioController::class, 'destroy'])->name('usuarios.destroy');
-});
-
-Route::get('/admin/usuarios', [AdminUsuarioController::class, 'index'])->name('admin.usuarios');
-Route::get('/admin/tccs/{id}/editar', [AdminTccController::class, 'edit'])
-    ->name('admin.tccs.edit');
-
-Route::put('/admin/tccs/{id}', [AdminTccController::class, 'update'])
-    ->name('admin.tccs.update');
-
-Route::delete('/admin/tccs/{id}', [AdminTccController::class, 'destroy'])
-    ->name('admin.tccs.destroy');
-
-
-Route::get('/admin/tccs', [AdminTccController::class, 'index'])
-    ->name('admin.tccs');
-
-Route::get('/admin/upload-tcc', [AdminTccController::class, 'upload'])
-    ->name('admin.upload-tcc');
-
-Route::post('/admin/upload-tcc', [AdminTccController::class, 'store'])
-    ->name('admin.upload-tcc.store');
-
-Route::post('/admin/tccs/{id}/aprovar', [AdminTccController::class, 'aprovar'])
-    ->name('admin.tccs.aprovar');
-
-Route::post('/admin/tccs/{id}/destacar', [AdminTccController::class, 'destacar'])
-    ->name('admin.tccs.destacar');
-
-
-
-
-Route::get('/admin/tccs', [AdminTccController::class, 'index']) 
-    ->name('admin.tccs'); 
-Route::get('/admin/upload-tcc', [AdminTccController::class, 'upload']) 
-    ->name('admin.upload-tcc');
-Route::post('/admin/upload-tcc', [AdminTccController::class, 'store']) 
-    ->name('admin.upload-tcc.store');
 
 // ============================================================
-// LOGIN PÚBLICO
+// 1. AUTENTICAÇÃO
 // ============================================================
 
+// Login
 Route::get('/login', function () {
     return view('login');
 })->name('login');
 
-
-// ============================================================
-// LOGIN
-// Usuário comum OU Administrador
-// ============================================================
-
+// Processar login
 Route::post('/login', [
     LoginController::class,
     'login'
 ])->name('login.store');
 
-
-// ============================================================
-// CADASTRO DE USUÁRIO
-// ============================================================
-
+// Cadastro
 Route::get('/register', function () {
     return view('auth.register');
 })->name('register.form');
 
+// Processar cadastro
 Route::post('/register', [
     RegisterController::class,
     'store'
 ])->name('register.store');
 
-
-// ============================================================
-// ÁREA DO USUÁRIO
-// ============================================================
-
-Route::get('/usuario', [
-    UsuarioController::class,
-    'index'
-])->name('usuario.home');
-
-
-// ============================================================
-// DASHBOARD DO ADMINISTRADOR
-// ============================================================
-
-Route::get('/admin', [
-    AdminController::class,
-    'index'
-])->name('admin.home');
-
-
-// ============================================================
-// GERENCIAR LIVROS
-// ============================================================
-
-Route::get('/admin/livros', [
-    AdminLivroController::class,
-    'index'
-])->name('admin.livros');
-
-
-// ============================================================
-// USUÁRIOS
-// ============================================================
-
-Route::get('/admin/usuarios', [
-    AdminUsuarioController::class,
-    'index'
-])->name('admin.usuarios');
-
-// [AJUSTE]: Removida a linha duplicada de /usuario/favoritos que conflitava com o FavoritoController acima
-// Route::get('/usuario/favoritos', [UsuarioFavoritos::class, 'index'])->name('usuario.favoritos');
-
-Route::get('/usuario/historico', [
-    UsuarioHistorico::class,
-    'index'
-])->name('usuario.historico');
-
-Route::get('/usuario/biblioteca', [
-    UsuarioBiblioteca::class,
-    'index'
-])->name('usuario.biblioteca');
-
-Route::get('/usuario/mensagens', [
-    UsuarioMensagens::class,
-    'index'
-])->name('usuario.mensagens');
-
-Route::get('/usuario/perfil', [
-    UsuarioPerfil::class,
-    'index'
-])->name('usuario.perfil');
-
-
-
-
-// ============================================================
-// EMPRÉSTIMOS
-// ============================================================
-
-Route::get('/admin/emprestimos', [
-    AdminEmprestimoController::class,
-    'index'
-])->name('admin.emprestimos');
-
-
-// ============================================================
-// TCCs
-// ============================================================
-
-Route::get('/admin/tccs', [
-    AdminTccController::class,
-    'index'
-])->name('admin.tccs');
-
-
-// ============================================================
-// UPLOAD DE TCC
-// ============================================================
-
-Route::get('/admin/upload-tcc', [
-    AdminTccController::class,
-    'upload'
-])->name('admin.upload-tcc');
-
-
-// ============================================================
-// MENSAGENS
-// ============================================================
-
-Route::get('/admin/mensagens', [
-    AdminMensagemController::class,
-    'index'
-])->name('admin.mensagens');
-
-// ============================================================
-// LOGOUT
-// ============================================================
-
+// Logout
 Route::post('/logout', [
     LoginController::class,
     'logout'
@@ -257,50 +68,388 @@ Route::post('/logout', [
 
 
 // ============================================================
-// HOME PÚBLICA
+// 2. PÁGINA INICIAL
 // ============================================================
 
+// Página pública
 Route::get('/', [
-    HomeController::class,
-    'index'
-])->name('usuario.home');
-
-Route::get('home', [
     HomeController::class,
     'index'
 ])->name('home');
 
+// Atalho para página inicial
+Route::get('/home', [
+    HomeController::class,
+    'index'
+])->name('home.alias');
 
 
+// ============================================================
+// 3. ÁREA DO USUÁRIO
+// ============================================================
+
+Route::prefix('usuario')->name('usuario.')->group(function () {
+
+    // --------------------------------------------------------
+    // DASHBOARD
+    // --------------------------------------------------------
+
+    Route::get('/', [
+        UsuarioController::class,
+        'index'
+    ])->name('home');
 
 
+    // --------------------------------------------------------
+    // BIBLIOTECA
+    // --------------------------------------------------------
 
-Route::get('/admin/tccs', [AdminTccController::class, 'index'])
-    ->name('admin.tccs');
+    Route::get('/biblioteca', [
+        UsuarioBiblioteca::class,
+        'index'
+    ])->name('biblioteca');
 
-Route::get('/admin/upload-tcc', [AdminTccController::class, 'upload'])
-    ->name('admin.upload-tcc');
 
-Route::post('/admin/upload-tcc', [AdminTccController::class, 'store'])
-    ->name('admin.upload-tcc.store');
+    // --------------------------------------------------------
+    // HISTÓRICO
+    // --------------------------------------------------------
 
-Route::post('/admin/tccs/{id}/aprovar', [AdminTccController::class, 'aprovar'])
-    ->name('admin.tccs.aprovar');
+    Route::get('/historico', [
+        UsuarioHistorico::class,
+        'index'
+    ])->name('historico');
 
-Route::post('/admin/tccs/{id}/destacar', [AdminTccController::class, 'destacar'])
-    ->name('admin.tccs.destacar');
 
-Route::get('/admin/tccs/{id}/edit', [AdminTccController::class, 'edit'])
-    ->name('admin.tccs.edit');
+    // --------------------------------------------------------
+    // PERFIL
+    // --------------------------------------------------------
 
-Route::put('/admin/tccs/{id}', [AdminTccController::class, 'update'])
-    ->name('admin.tccs.update');
+    Route::get('/perfil', [
+        UsuarioPerfil::class,
+        'index'
+    ])->name('perfil');
 
-Route::delete('/admin/tccs/{id}', [AdminTccController::class, 'destroy'])
-    ->name('admin.tccs.destroy');
+    Route::put('/perfil', [
+        UsuarioPerfil::class,
+        'update'
+    ])->name('perfil.update');
 
-Route::get('/admin/livros', [AdminLivroController::class, 'index'])
-    ->name('admin.livros');
 
-Route::get('/admin/livros/criar', [AdminLivroController::class, 'create'])
-    ->name('admin.livros.create');
+    // --------------------------------------------------------
+    // MENSAGENS
+    // --------------------------------------------------------
+
+    Route::get('/mensagens', [
+        UsuarioMensagens::class,
+        'index'
+    ])->name('mensagens');
+
+
+    // --------------------------------------------------------
+    // FAVORITOS
+    // Utiliza exclusivamente UsuarioFavoritos.
+    // --------------------------------------------------------
+
+    Route::get('/favoritos', [
+        UsuarioFavoritos::class,
+        'index'
+    ])->name('favoritos');
+
+    Route::post('/favoritos/{id}', [
+        UsuarioFavoritos::class,
+        'toggle'
+    ])->name('favoritos.toggle');
+
+
+    // --------------------------------------------------------
+    // LIVROS
+    // --------------------------------------------------------
+
+    // Detalhes do livro
+    Route::get('/livros/{id}', [
+        UsuarioReservaLivroController::class,
+        'livro'
+    ])->name('livros.show');
+
+    // Solicitar reserva
+    Route::post('/livros/{id}/reservar', [
+        UsuarioReservaLivroController::class,
+        'store'
+    ])->name('livros.reservar');
+
+    // Verificar disponibilidade
+    Route::get('/livros/{id}/disponibilidade', [
+        UsuarioReservaLivroController::class,
+        'verificarDisponibilidade'
+    ])->name('livros.disponibilidade');
+
+
+    // --------------------------------------------------------
+    // RESERVAS
+    // --------------------------------------------------------
+
+    // Listar reservas
+    Route::get('/reservas', [
+        UsuarioReservaLivroController::class,
+        'index'
+    ])->name('reservas.index');
+
+    // Minhas reservas
+    Route::get('/minhas-reservas', [
+        UsuarioReservaLivroController::class,
+        'minhasReservas'
+    ])->name('reservas.minhas');
+
+    // Detalhes da reserva
+    Route::get('/reservas/{id}', [
+        UsuarioReservaLivroController::class,
+        'show'
+    ])->name('reservas.show');
+
+    // Cancelar reserva
+    Route::patch('/reservas/{id}/cancelar', [
+        UsuarioReservaLivroController::class,
+        'cancelar'
+    ])->name('reservas.cancelar');
+
+
+    // --------------------------------------------------------
+    // TCCs DO USUÁRIO
+    // --------------------------------------------------------
+
+    // Listar TCCs
+    Route::get('/tccs', [
+        TccController::class,
+        'index'
+    ])->name('tccs');
+
+    // Detalhes do TCC
+    Route::get('/tccs/{id}', [
+        UsuarioLivrosController::class,
+        'tcc'
+    ])->name('tccs.show');
+
+    // Download do TCC
+    Route::get('/tccs/{id}/download', [
+        TccController::class,
+        'download'
+    ])->name('tccs.download');
+
+});
+
+
+// ============================================================
+// 4. ÁREA ADMINISTRATIVA
+// ============================================================
+
+Route::prefix('admin')->name('admin.')->group(function () {
+
+    // --------------------------------------------------------
+    // DASHBOARD
+    // --------------------------------------------------------
+
+    Route::get('/dashboard', [
+        AdminHomeController::class,
+        'index'
+    ])->name('dashboard');
+
+
+    // --------------------------------------------------------
+    // GERENCIAR LIVROS
+    // --------------------------------------------------------
+
+    // Buscar livros pela API
+    Route::get('/livros/buscar-api', [
+        AdminLivroController::class,
+        'buscarApi'
+    ])->name('livros.buscar-api');
+
+    // Listar livros
+    Route::get('/livros', [
+        AdminLivroController::class,
+        'index'
+    ])->name('livros');
+
+    // Criar livro
+    Route::get('/livros/criar', [
+        AdminLivroController::class,
+        'create'
+    ])->name('livros.create');
+
+    // Cadastrar livro
+    Route::post('/livros', [
+        AdminLivroController::class,
+        'store'
+    ])->name('livros.store');
+
+    // Editar livro
+    Route::get('/livros/{id}/editar', [
+        AdminLivroController::class,
+        'edit'
+    ])->name('livros.edit');
+
+    // Atualizar livro
+    Route::match(['put', 'patch'], '/livros/{id}', [
+        AdminLivroController::class,
+        'update'
+    ])->name('livros.update');
+
+    // Excluir livro
+    Route::delete('/livros/{id}', [
+        AdminLivroController::class,
+        'destroy'
+    ])->name('livros.destroy');
+
+
+    // --------------------------------------------------------
+    // GERENCIAR USUÁRIOS
+    // --------------------------------------------------------
+
+    // Listar usuários
+    Route::get('/usuarios', [
+        AdminUsuarioController::class,
+        'index'
+    ])->name('usuarios');
+
+    // Atualizar usuário
+    Route::put('/usuarios/{id}', [
+        AdminUsuarioController::class,
+        'update'
+    ])->name('usuarios.update');
+
+    // Alterar status do usuário
+    Route::patch('/usuarios/{id}/status', [
+        AdminUsuarioController::class,
+        'toggleStatus'
+    ])->name('usuarios.toggleStatus');
+
+    // Suspender usuário
+    Route::patch('/usuarios/{id}/suspender', [
+        AdminUsuarioController::class,
+        'suspender'
+    ])->name('usuarios.suspender');
+
+    // Excluir usuário
+    Route::delete('/usuarios/{id}', [
+        AdminUsuarioController::class,
+        'destroy'
+    ])->name('usuarios.destroy');
+
+
+    // --------------------------------------------------------
+    // GERENCIAR TCCs
+    // --------------------------------------------------------
+
+    // Listar TCCs
+    Route::get('/tccs', [
+        AdminTccController::class,
+        'index'
+    ])->name('tccs');
+
+    // Upload de TCC
+    Route::get('/upload-tcc', [
+        AdminTccController::class,
+        'upload'
+    ])->name('upload-tcc');
+
+    // Salvar TCC
+    Route::post('/upload-tcc', [
+        AdminTccController::class,
+        'store'
+    ])->name('upload-tcc.store');
+
+    // Editar TCC
+    Route::get('/tccs/{id}/editar', [
+        AdminTccController::class,
+        'edit'
+    ])->name('tccs.edit');
+
+    // Atualizar TCC
+    Route::put('/tccs/{id}', [
+        AdminTccController::class,
+        'update'
+    ])->name('tccs.update');
+
+    // Aprovar TCC
+    Route::post('/tccs/{id}/aprovar', [
+        AdminTccController::class,
+        'aprovar'
+    ])->name('tccs.aprovar');
+
+    // Destacar TCC
+    Route::post('/tccs/{id}/destacar', [
+        AdminTccController::class,
+        'destacar'
+    ])->name('tccs.destacar');
+
+    // Excluir TCC
+    Route::delete('/tccs/{id}', [
+        AdminTccController::class,
+        'destroy'
+    ])->name('tccs.destroy');
+
+
+    // --------------------------------------------------------
+    // EMPRÉSTIMOS
+    // --------------------------------------------------------
+
+    // Listar empréstimos
+    Route::get('/emprestimos', [
+        AdminEmprestimoController::class,
+        'index'
+    ])->name('emprestimos');
+
+    // Confirmar entrega do livro
+    Route::post('/emprestimos/{id}/confirmar-entrega', [
+        AdminEmprestimoController::class,
+        'confirmarEntrega'
+    ])->name('emprestimos.confirmar-entrega');
+
+    // Registrar devolução
+    Route::post('/emprestimos/{id}/devolver', [
+        AdminEmprestimoController::class,
+        'devolver'
+    ])->name('emprestimos.devolver');
+
+
+    // --------------------------------------------------------
+    // MENSAGENS
+    // --------------------------------------------------------
+
+    Route::get('/mensagens', [
+        AdminMensagemController::class,
+        'index'
+    ])->name('mensagens');
+
+});
+
+
+// ============================================================
+// 5. ROTAS DE COMPATIBILIDADE
+// Mantidas para páginas antigas que ainda utilizam esses nomes.
+// ============================================================
+
+// Perfil antigo
+Route::get('/perfil', [
+    UsuarioPerfil::class,
+    'index'
+])->name('perfil');
+
+Route::put('/perfil', [
+    UsuarioPerfil::class,
+    'update'
+])->name('perfil.update');
+
+// Favoritar livro pela página de detalhes
+Route::post('/livros/{idLivro}/favorito', [
+    UsuarioPerfil::class,
+    'alternarFavorito'
+])->name('favoritos.alternar');
+
+
+// ============================================================
+// 6. ATALHO ADMINISTRATIVO
+// ============================================================
+
+Route::redirect('/admin', '/admin/dashboard')
+    ->name('admin.home');

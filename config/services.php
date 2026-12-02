@@ -1,5 +1,6 @@
 <?php
 
+
 return [
 
     /*
@@ -13,6 +14,9 @@ return [
     | a conventional file to locate the various service credentials.
     |
     */
+    'google_books' => [
+    'key' => env('GOOGLE_BOOKS_API_KEY'),
+],
 
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),

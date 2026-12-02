@@ -1,130 +1,289 @@
+
 @extends('layouts.app')
 
-@section('title', 'Favoritos')
+@section('title', 'Meus Favoritos')
 
 @section('content')
 
 <div class="d-flex min-vh-100 bg-light">
-    
-    {{-- Sidebar Fixa --}}
-    <div class="position-sticky top-0" style="height: 100vh; z-index: 100;">
+
+    {{-- SIDEBAR --}}
+    <div class="position-sticky top-0 d-none d-lg-block"
+         style="height: 100vh; z-index: 100;">
+
         @include('usuario.sidebar')
+
     </div>
 
-    {{-- Conteúdo Principal --}}
-    <main class="flex-grow-1 overflow-y-auto" style="max-height: 100vh;">
+    <main class="flex-grow-1 min-w-0">
 
-        {{-- Navbar Superior --}}
+        {{-- NAVBAR --}}
         @include('usuario.navbar')
-     
-        {{-- Seção de Conteúdo --}}
-        <div class="p-4 p-md-5">
 
-            {{-- Cabeçalho da Seção --}}
-            <div class="d-flex align-items-center gap-3 mb-4">
-                <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; background-color: #fdeee9; color: #E25C3C;">
-                    <i class="bi bi-heart-fill fs-4"></i>
+        <div class="container-fluid px-3 px-md-4 py-4">
+
+            {{-- MENSAGEM --}}
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm">
+
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    {{ session('success') }}
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert">
+                    </button>
+
                 </div>
-                <div>
-                    <h2 class="fw-bold text-dark mb-0 fs-3">Favoritos</h2>
-                    <p class="text-muted mb-0 fs-6">{{ $favoritos->count() }} livros salvos</p>
+            @endif
+
+
+            {{-- CABEÇALHO --}}
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <div class="rounded-4 d-flex align-items-center justify-content-center"
+                         style="width: 56px; height: 56px; background: #fdeee9; color: #E25C3C;">
+
+                        <i class="bi bi-heart-fill fs-3"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h2 class="fw-bold text-dark mb-1">
+                            Meus Favoritos
+                        </h2>
+
+                        <p class="text-muted mb-0">
+
+                            {{ $favoritos->total() }}
+                            {{ $favoritos->total() === 1 ? 'livro salvo' : 'livros salvos' }}
+
+                        </p>
+
+                    </div>
+
                 </div>
+
+                <a href="{{ route('usuario.biblioteca') }}"
+                   class="btn btn-outline-dark rounded-pill px-4">
+
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Voltar à biblioteca
+
+                </a>
+
             </div>
 
-            {{-- Formulário de Filtro e Busca (GET) --}}
-            <form method="GET" action="{{ route('usuario.favoritos') }}" class="row g-3 align-items-center mb-4">
-                
-                {{-- Campo de Busca --}}
-                <div class="col-12 col-md-4">
-                    <div class="position-relative">
-                        <i class="bi bi-search position-absolute text-muted top-50 translate-middle-y ms-3"></i>
-                        <input type="text" name="busca" value="{{ request('busca') }}" class="form-control bg-white border ps-5 rounded-3 py-2" placeholder="Buscar nos favoritos...">
-                    </div>
-                </div>
 
-                {{-- Filtros por Gênero (Pills dinâmicas) --}}
-                <div class="col-12 col-md-8">
-                    <div class="d-flex gap-2 overflow-auto pb-2 pb-md-0">
-                        <input type="hidden" name="categoria" id="categoriaInput" value="{{ request('categoria', 'todos') }}">
-                        
-                        <button type="submit" onclick="document.getElementById('categoriaInput').value='todos'" 
-                            class="btn {{ request('categoria', 'todos') == 'todos' ? 'btn-dark' : 'btn-white bg-white border text-secondary' }} rounded-pill px-4">
-                            Todos
+            {{-- PESQUISA --}}
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+                <div class="card-body p-3">
+
+                    <form method="GET"
+                          action="{{ route('usuario.favoritos') }}"
+                          class="d-flex flex-column flex-md-row gap-2">
+
+                        <input type="text"
+                               name="busca"
+                               class="form-control"
+                               placeholder="Pesquisar por título ou autor..."
+                               value="{{ request('busca') }}">
+
+                        <button type="submit"
+                                class="btn text-white px-4"
+                                style="background: #E25C3C;">
+
+                            <i class="bi bi-search me-1"></i>
+                            Buscar
+
                         </button>
 
-                        @foreach($categorias as $cat)
-                            <button type="submit" onclick="document.getElementById('categoriaInput').value='{{ $cat->id }}'" 
-                                class="btn {{ request('categoria') == $cat->id ? 'btn-dark' : 'btn-white bg-white border text-secondary' }} rounded-pill px-4 text-nowrap">
-                                {{ $cat->nome }}
-                            </button>
-                        @endforeach
-                    </div>
+                        <a href="{{ route('usuario.favoritos') }}"
+                           class="btn btn-outline-secondary">
+
+                            Limpar
+
+                        </a>
+
+                    </form>
+
                 </div>
-            </form>
 
-            {{-- Grid de Cards de Livros Favoritos Dinâmicos --}}
-            <div class="row g-4">
-                @forelse($favoritos as $livro)
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <div class="card bg-white border-0 p-3 shadow-sm position-relative h-100" style="border-radius: 1rem;">
-                            
-                            {{-- Botão de Remover dos Favoritos (Toggle corrigido para id_livro) --}}
-                            <form action="{{ route('usuario.favoritos.toggle', $livro->id_livro) }}" method="POST" class="position-absolute top-0 end-0 m-4" style="z-index: 2;">
-                                @csrf
-                                <button type="submit" class="btn btn-light rounded-circle shadow-sm p-0 d-flex align-items-center justify-content-center text-danger border-0" style="width: 32px; height: 32px;" title="Remover dos favoritos">
-                                    <i class="bi bi-heart-fill"></i>
-                                </button>
-                            </form>
-
-                            {{-- Capa / Imagem --}}
-                            <div class="rounded-3 bg-dark text-white d-flex align-items-center justify-content-center position-relative mb-3 overflow-hidden" style="height: 200px;">
-                                @php
-                                    $capa = $livro->capa_livro;
-                                    if ($capa && filter_var($capa, FILTER_VALIDATE_URL)) {
-                                        $capaUrl = $capa;
-                                    } elseif ($capa) {
-                                        $caminhoLimpo = ltrim(str_replace(['public/', '/public/'], '', $capa), '/');
-                                        $capaUrl = asset($caminhoLimpo);
-                                    } else {
-                                        $capaUrl = null;
-                                    }
-                                @endphp
-
-                                @if($capaUrl)
-                                    <img src="{{ $capaUrl }}" alt="{{ $livro->titulo_livro }}" class="w-100 h-100 object-fit-cover">
-                                @else
-                                    <span class="text-muted small">Capa Indisponível</span>
-                                @endif
-
-                                <span class="position-absolute bottom-0 start-0 m-3 badge 
-                                    @if(isset($livro->status_livro) && $livro->status_livro === 'Disponível') text-bg-success 
-                                    @elseif(isset($livro->status_livro) && $livro->status_livro === 'Reservado') text-bg-warning 
-                                    @else text-bg-danger @endif px-2 py-1">
-                                    {{ $livro->status_livro ?? 'Disponível' }}
-                                </span>
-                            </div>
-
-                            {{-- Informações do Livro --}}
-                            <h6 class="fw-bold text-dark mb-1 text-truncate" title="{{ $livro->titulo_livro }}">{{ $livro->titulo_livro }}</h6>
-                            <p class="text-muted small mb-3 text-truncate">{{ $livro->autor_livro }}</p>
-
-                            {{-- Avaliação --}}
-                            <div class="mt-auto d-flex align-items-center gap-1 text-warning small fw-bold">
-                                <i class="bi bi-star-fill"></i>
-                                <span>{{ number_format($livro->avaliacao_livro ?? 4.8, 1, ',', '.') }}</span>
-                            </div>
-                        </div>
-                    </div>
-                @empty
-                    <div class="col-12 text-center py-5">
-                        <div class="text-muted mb-2">
-                            <i class="bi bi-heart display-4 opacity-50"></i>
-                        </div>
-                        <h5 class="fw-bold text-dark">Nenhum livro nos favoritos</h5>
-                        <p class="text-muted small">Explore a biblioteca e favorite os livros que deseja acompanhar.</p>
-                    </div>
-                @endforelse
             </div>
+
+
+            {{-- LIVROS FAVORITOS --}}
+            @if($favoritos->count() > 0)
+
+                <div class="row g-4">
+
+                    @foreach($favoritos as $livro)
+
+                        @php
+                            $capa = $livro->capa_livro ?? null;
+
+                            if ($capa) {
+                                if (
+                                    \Illuminate\Support\Str::startsWith(
+                                        $capa,
+                                        ['http://', 'https://']
+                                    )
+                                ) {
+                                    $capaUrl = $capa;
+                                } else {
+                                    $capa = preg_replace(
+                                        '#^(storage/|public/)#',
+                                        '',
+                                        ltrim($capa, '/')
+                                    );
+
+                                    $capaUrl = \Illuminate\Support\Facades\Storage::disk('public')->url($capa);
+                                }
+                            } else {
+                                $capaUrl = null;
+                            }
+
+                            $status = $livro->status_livro ?? 'Não informado';
+                        @endphp
+
+                        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+
+                            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+
+                                {{-- CAPA --}}
+                                <div class="position-relative bg-light d-flex align-items-center justify-content-center"
+                                     style="height: 230px;">
+
+                                    @if($capaUrl)
+
+                                        <img src="{{ $capaUrl }}"
+                                             alt="Capa de {{ $livro->titulo_livro }}"
+                                             class="w-100 h-100"
+                                             style="object-fit: contain;"
+                                             onerror="this.style.display='none';">
+
+                                    @else
+
+                                        <i class="bi bi-book text-secondary display-3"></i>
+
+                                    @endif
+
+                                    {{-- CORAÇÃO --}}
+                                    <form method="POST"
+                                          action="{{ route('usuario.favoritos.toggle', $livro->id_livro) }}"
+                                          class="position-absolute top-0 end-0 m-3">
+
+                                        @csrf
+
+                                        <button type="submit"
+                                                class="btn btn-light rounded-circle shadow-sm"
+                                                style="width: 42px; height: 42px;"
+                                                title="Remover dos favoritos"
+                                                onclick="return confirm('Deseja remover este livro dos favoritos?')">
+
+                                            <i class="bi bi-heart-fill text-danger fs-5"></i>
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+
+                                {{-- INFORMAÇÕES --}}
+                                <div class="card-body d-flex flex-column p-3">
+
+                                    <span class="badge bg-light text-secondary border align-self-start mb-2">
+
+                                        {{ $livro->categoria_livro ?? 'Geral' }}
+
+                                    </span>
+
+                                    <h5 class="fw-bold text-dark mb-2">
+
+                                        {{ $livro->titulo_livro ?? 'Livro sem título' }}
+
+                                    </h5>
+
+                                    <p class="text-muted small mb-2">
+
+                                        <i class="bi bi-person me-1"></i>
+                                        {{ $livro->autor_livro ?? 'Autor não informado' }}
+
+                                    </p>
+
+                                    <p class="small text-muted">
+
+                                        Status:
+                                        <strong>{{ $status }}</strong>
+
+                                    </p>
+
+                                    <div class="mt-auto">
+
+                                        <a href="{{ route('usuario.livros.show', $livro->id_livro) }}"
+                                           class="btn btn-outline-dark rounded-pill w-100">
+
+                                            <i class="bi bi-eye me-2"></i>
+                                            Ver detalhes
+
+                                        </a>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    @endforeach
+
+                </div>
+
+
+                {{-- PAGINAÇÃO --}}
+                <div class="d-flex justify-content-center mt-4">
+
+                    {{ $favoritos->links() }}
+
+                </div>
+
+            @else
+
+                {{-- ESTADO VAZIO --}}
+                <div class="card border-0 shadow-sm rounded-4 bg-white">
+
+                    <div class="card-body text-center py-5">
+
+                        <i class="bi bi-heart display-1 text-secondary opacity-50"></i>
+
+                        <h4 class="fw-bold text-dark mt-3">
+                            Você ainda não possui favoritos
+                        </h4>
+
+                        <p class="text-muted">
+                            Explore a biblioteca e clique no coração dos livros que deseja salvar.
+                        </p>
+
+                        <a href="{{ route('usuario.biblioteca') }}"
+                           class="btn text-white rounded-pill px-4"
+                           style="background: #E25C3C;">
+
+                            <i class="bi bi-book me-2"></i>
+                            Explorar biblioteca
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            @endif
 
         </div>
 

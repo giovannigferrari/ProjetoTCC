@@ -13,33 +13,43 @@ use Illuminate\Support\Str;
 class UserFactory extends Factory
 {
     /**
-     * The current password being used by the factory.
+     * O model correspondente a este factory.
+     */
+    protected $model = User::class;
+
+    /**
+     * A senha padrão sendo usada pelo factory.
      */
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
+     * Define o estado padrão do model.
      *
      * @return array<string, mixed>
      */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+            'nome_usuario' => fake()->name(),
+            'email_usuario' => fake()->unique()->safeEmail(),
+            'telefone_usuario' => fake()->numerify('(##) #####-####'),
+            'matricula_usuario' => fake()->unique()->numerify('########'),
+            'turma' => '3ºA — Ensino Médio',
+            'senha_usuario' => static::$password ??= Hash::make('123456'),
+            'tipo_usuario' => 'Aluno',
+            'status_usuario' => 'Ativo',
+            'data_cadastro' => now(),
             'remember_token' => Str::random(10),
         ];
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * Indica que o e-mail não deve ter verificação (caso utilize).
      */
     public function unverified(): static
     {
         return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
+            // Caso tenha uma coluna de verificação no futuro
         ]);
     }
 }
